@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            # Patient Service route
+            # REST CLIENT USING API GATEWAY -> http://ocalhost:4004/api/patients
+            # API GATEWAY INTERNALLY CALLS  -> http://patient-service:4000/patients
+            - id: patient-service-route
+              uri: http://patient-service:9090
+              predicates:
+                - Path=/api/patients/**
+              filters:
+                - StripPrefix=1
+
+            # Patient Service API documentation
+            # REST CLIENT USING API GATEWAY -> http://ocalhost:4004/api-docs/patients
+            # API GATEWAY INTERNALLY CALLS  -> http://patient-service:4000/v3/api-docs
+            - id: api-docs-patient-route
+              uri: http://patient-service:9090
+              predicates:
+                - Path=/api-docs/patients
+              filters:
+                - RewritePath=/api-docs/patients,/v3/api-docs
+
+
+server:
+  port: 4004
